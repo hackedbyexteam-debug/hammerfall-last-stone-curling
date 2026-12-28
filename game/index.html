@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAMMERFALL — Last Stone vs Mara Vane</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span></div>
+      <div class="brand-text">
+        <h1>HAMMERFALL</h1>
+        <p id="mission-line">Last stone. End 8. Beat Mara “The Hammer” Vane.</p>
+      </div>
+    </div>
+    <div id="scoreboard" aria-label="Match scoreboard">
+      <div class="team-score you">
+        <span class="team-name">YOU</span>
+        <span class="team-total" id="score-you">0</span>
+        <span class="hammer-badge" id="hammer-you" title="Hammer: last stone of the end">HAMMER</span>
+      </div>
+      <div class="end-box">
+        <span class="end-label">END</span>
+        <span class="end-value" id="end-value">1<span class="end-of">/8</span></span>
+        <span class="end-state" id="end-state">Your stone</span>
+      </div>
+      <div class="team-score rival">
+        <span class="hammer-badge" id="hammer-rival" title="Hammer: last stone of the end">HAMMER</span>
+        <span class="team-total" id="score-rival">0</span>
+        <span class="team-name" id="rival-name">VANE</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-speed" class="icon-btn" title="Game speed">1×</button>
+      <button id="btn-sound" class="icon-btn" title="Sound on or off">SOUND</button>
+      <button id="btn-pause" class="icon-btn" title="Pause (P)">PAUSE</button>
+      <button id="btn-new" class="icon-btn accent" title="New match">NEW MATCH</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <section id="rink-wrap">
+      <canvas id="rink" aria-label="Curling sheet seen from above: aim with the mouse, set weight, deliver, then sweep"></canvas>
+      <div id="callout" hidden></div>
+      <div id="overlay" hidden></div>
+    </section>
+
+    <aside id="panel">
+      <nav id="tabs" aria-label="Panels">
+        <button class="tab active" data-tab="match">MATCH</button>
+        <button class="tab" data-tab="shots">SHOT CALL</button>
+        <button class="tab" data-tab="ladder">LADDER</button>
+        <button class="tab" data-tab="guide">GUIDE</button>
+      </nav>
+
+      <section class="tab-page active" id="page-match">
+        <div class="card mission-card">
+          <div class="card-kicker" id="phase-kicker">END 1 · STONE 1 OF 16</div>
+          <h2 id="phase-title">Call your shot</h2>
+          <p id="phase-text">Aim at the house, set the weight, then deliver. Sweep hard to carry the stone farther and hold its line.</p>
+          <div class="stone-rows">
+            <div class="stone-row"><span class="row-label you-label">YOU</span><div class="pips" id="pips-you"></div></div>
+            <div class="stone-row"><span class="row-label rival-label" id="pips-rival-name">VANE</span><div class="pips" id="pips-rival"></div></div>
+          </div>
+        </div>
+
+        <div class="card meters-card">
+          <div class="meter-head"><span>WEIGHT</span><strong id="weight-readout">DRAW · 4.8</strong></div>
+          <div class="meter"><div class="meter-fill weight-fill" id="weight-fill"></div><div class="meter-tick tick-draw"></div><div class="meter-tick tick-hit"></div></div>
+          <div class="meter-scale"><span>guard</span><span>draw</span><span>hit</span><span>peel</span></div>
+          <div class="meter-head"><span>CURL</span><strong id="curl-readout">IN-TURN →</strong></div>
+          <div class="curl-track"><div class="curl-center"></div><div class="curl-dot" id="curl-dot"></div></div>
+          <div class="meter-head"><span>SWEEP</span><strong id="sweep-readout">READY</strong></div>
+          <div class="meter"><div class="meter-fill sweep-fill" id="sweep-fill"></div></div>
+        </div>
+
+        <div class="controls-row">
+          <button id="btn-deliver" class="primary-btn">DELIVER STONE <span>SPACE</span></button>
+          <button id="btn-sweep" class="sweep-btn">SWEEP! <span>hold / mash S</span></button>
+        </div>
+        <div class="hint-row">
+          <span><b>Mouse</b> aim</span><span><b>Wheel / ↑↓</b> weight</span><span><b>A / D</b> curl</span><span><b>1–4</b> shot call</span>
+        </div>
+
+        <div class="card log-card">
+          <div class="card-kicker">COMMENTARY</div>
+          <ul id="log"></ul>
+        </div>
+      </section>
+
+      <section class="tab-page" id="page-shots">
+        <div class="card">
+          <div class="card-kicker">SHOT CALLER</div>
+          <h2>Pick the plan, then throw it</h2>
+          <p class="muted">A call sets a suggested weight and curl. Your aim and sweeping still decide where the stone finishes.</p>
+          <div id="shot-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-kicker">HOUSE READING</div>
+          <div class="stat-grid">
+            <div><span>Counting now</span><strong id="stat-counting">—</strong></div>
+            <div><span>Shot stone</span><strong id="stat-shot">—</strong></div>
+            <div><span>Your draws</span><strong id="stat-draws">0%</strong></div>
+            <div><span>Take-outs</span><strong id="stat-hits">0/0</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-page" id="page-ladder">
+        <div class="card">
+          <div class="card-kicker">HAMMERFALL LADDER</div>
+          <h2>Three skips. One trophy.</h2>
+          <p class="muted">Win an 8-end match to unlock the next skip. Mara Vane holds the hammer in the final — and she never wastes it.</p>
+          <div id="ladder-list"></div>
+          <label class="quick-toggle"><input type="checkbox" id="quick-match"> Quick match — 4 ends instead of 8</label>
+        </div>
+      </section>
+
+      <section class="tab-page" id="page-guide">
+        <div class="card guide-card">
+          <div class="card-kicker">HOW AN END WORKS</div>
+          <h2>Closest stone scores</h2>
+          <ol>
+            <li>Teams alternate 8 stones each. The <b>hammer</b> throws the last stone.</li>
+            <li>Only one team scores: one point for every stone closer to the button than the rival’s best.</li>
+            <li>Score and you give up the hammer. Blank the end and the hammer stays.</li>
+            <li>First four stones: guards in the free-guard zone cannot be removed.</li>
+            <li>A stone that never crosses the far hog line, or slides past the back line, is out.</li>
+          </ol>
+          <h2>Sweeping is a weapon</h2>
+          <p>Brush the ice in front of a moving stone to cut friction: it travels farther and curls less. Sweep late to save a draw, sweep early to run a guard back, or leave it alone and let the curl bite.</p>
+          <h2>Keys</h2>
+          <p class="keys"><span>Mouse aim</span><span>Wheel weight</span><span>A/D curl</span><span>Space deliver</span><span>S sweep</span><span>P pause</span><span>M mute</span></p>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer id="ticker">
+    <span class="ticker-tag">ICE REPORT</span>
+    <span id="ticker-text">Fresh pebble, keen ice. Draw weight is honest today — trust the broom.</span>
+    <span class="ticker-right" id="ticker-right">HAMMERFALL ARENA · SHEET C</span>
+  </footer>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
