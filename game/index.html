@@ -3,149 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HAMMERFALL — Last Stone vs Mara Vane</title>
-<link rel="stylesheet" href="./style.css">
+<title>HAMMERFALL — Last Stone Curling</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#05080d;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+  #game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+  .hud{position:fixed;z-index:5;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.65)}
+  #brand{top:18px;left:22px;font-weight:900;letter-spacing:.22em;font-size:15px}
+  #brand small{display:block;letter-spacing:.34em;font-size:9px;font-weight:700;color:#bcd7ea;margin-top:3px}
+  #board{top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:rgba(4,10,18,.55);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 18px;backdrop-filter:blur(8px);font-variant-numeric:tabular-nums;white-space:nowrap}
+  #board .end{font-size:11px;font-weight:800;letter-spacing:.18em;color:#bcd7ea}
+  #board .team{font-size:13px;font-weight:800;letter-spacing:.08em}
+  #board .score{font-size:26px;font-weight:900;line-height:1}
+  #board .dot{width:11px;height:11px;border-radius:50%;display:inline-block;vertical-align:-1px;margin-right:6px;box-shadow:inset 0 -3px 5px rgba(0,0,0,.35)}
+  #hammer{font-size:15px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+  #stones{top:74px;left:50%;transform:translateX(-50%);display:flex;gap:26px}
+  #stones .row{display:flex;gap:5px}
+  #stones i{width:13px;height:13px;border-radius:50%;display:block;box-shadow:inset 0 -4px 6px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.5)}
+  #stones i.spent{opacity:.18;filter:grayscale(1)}
+  #power{right:26px;top:50%;transform:translateY(-50%);width:14px;height:240px;border-radius:99px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);overflow:hidden}
+  #powerFill{position:absolute;left:0;right:0;bottom:0;height:0%;background:linear-gradient(to top,#35d0ff,#7CFC9A 45%,#ffd23e 72%,#ff4747)}
+  #powerLabel{right:14px;top:calc(50% + 132px);width:38px;text-align:center;font-size:9px;font-weight:800;letter-spacing:.2em;color:#cfe6f5}
+  #hint{bottom:18px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;letter-spacing:.06em;color:rgba(235,246,255,.92);background:rgba(4,10,18,.42);padding:7px 16px;border-radius:999px;backdrop-filter:blur(6px);white-space:nowrap}
+  #shots{bottom:18px;left:20px;display:flex;gap:8px;pointer-events:auto}
+  #shots button,#soundBtn{appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(4,10,18,.55);color:#eaf5ff;border-radius:999px;padding:8px 14px;font:700 12px/1 inherit;letter-spacing:.08em;cursor:pointer;backdrop-filter:blur(6px)}
+  #shots button.on{background:#e33;color:#fff;border-color:#ff8a8a}
+  #soundBtn{position:fixed;right:20px;bottom:18px;z-index:6;width:38px;height:38px;padding:0;border-radius:50%;font-size:16px}
+  #banner{inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:radial-gradient(ellipse at center,rgba(2,6,12,.18),rgba(2,6,12,.72));pointer-events:auto;text-align:center}
+  #banner h1{margin:0;font-size:64px;font-weight:900;letter-spacing:.04em}
+  #banner p{margin:0;font-size:16px;font-weight:700;letter-spacing:.14em;color:#cfe6f5}
+  #banner button{margin-top:14px;appearance:none;border:0;border-radius:999px;background:#e33;color:#fff;padding:14px 34px;font:800 15px/1 inherit;letter-spacing:.12em;cursor:pointer;box-shadow:0 12px 34px rgba(227,51,51,.45)}
+  #turn{top:104px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:900;letter-spacing:.3em;color:#ffe9a8}
+  @media (max-width:760px){#brand{display:none}#board{gap:9px;padding:7px 12px}#board .score{font-size:21px}#hint{font-size:10px;bottom:64px}#shots{left:50%;transform:translateX(-50%);bottom:16px}#banner h1{font-size:40px}}
+</style>
 </head>
 <body>
-<div id="app">
-  <header id="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true"><span></span></div>
-      <div class="brand-text">
-        <h1>HAMMERFALL</h1>
-        <p id="mission-line">Last stone. End 8. Beat Mara “The Hammer” Vane.</p>
-      </div>
-    </div>
-    <div id="scoreboard" aria-label="Match scoreboard">
-      <div class="team-score you">
-        <span class="team-name">YOU</span>
-        <span class="team-total" id="score-you">0</span>
-        <span class="hammer-badge" id="hammer-you" title="Hammer: last stone of the end">HAMMER</span>
-      </div>
-      <div class="end-box">
-        <span class="end-label">END</span>
-        <span class="end-value" id="end-value">1<span class="end-of">/8</span></span>
-        <span class="end-state" id="end-state">Your stone</span>
-      </div>
-      <div class="team-score rival">
-        <span class="hammer-badge" id="hammer-rival" title="Hammer: last stone of the end">HAMMER</span>
-        <span class="team-total" id="score-rival">0</span>
-        <span class="team-name" id="rival-name">VANE</span>
-      </div>
-    </div>
-    <div class="top-actions">
-      <button id="btn-speed" class="icon-btn" title="Game speed">1×</button>
-      <button id="btn-sound" class="icon-btn" title="Sound on or off">SOUND</button>
-      <button id="btn-pause" class="icon-btn" title="Pause (P)">PAUSE</button>
-      <button id="btn-new" class="icon-btn accent" title="New match">NEW MATCH</button>
-    </div>
-  </header>
-
-  <main id="stage">
-    <section id="rink-wrap">
-      <canvas id="rink" aria-label="Curling sheet seen from above: aim with the mouse, set weight, deliver, then sweep"></canvas>
-      <div id="callout" hidden></div>
-      <div id="overlay" hidden></div>
-    </section>
-
-    <aside id="panel">
-      <nav id="tabs" aria-label="Panels">
-        <button class="tab active" data-tab="match">MATCH</button>
-        <button class="tab" data-tab="shots">SHOT CALL</button>
-        <button class="tab" data-tab="ladder">LADDER</button>
-        <button class="tab" data-tab="guide">GUIDE</button>
-      </nav>
-
-      <section class="tab-page active" id="page-match">
-        <div class="card mission-card">
-          <div class="card-kicker" id="phase-kicker">END 1 · STONE 1 OF 16</div>
-          <h2 id="phase-title">Call your shot</h2>
-          <p id="phase-text">Aim at the house, set the weight, then deliver. Sweep hard to carry the stone farther and hold its line.</p>
-          <div class="stone-rows">
-            <div class="stone-row"><span class="row-label you-label">YOU</span><div class="pips" id="pips-you"></div></div>
-            <div class="stone-row"><span class="row-label rival-label" id="pips-rival-name">VANE</span><div class="pips" id="pips-rival"></div></div>
-          </div>
-        </div>
-
-        <div class="card meters-card">
-          <div class="meter-head"><span>WEIGHT</span><strong id="weight-readout">DRAW · 4.8</strong></div>
-          <div class="meter"><div class="meter-fill weight-fill" id="weight-fill"></div><div class="meter-tick tick-draw"></div><div class="meter-tick tick-hit"></div></div>
-          <div class="meter-scale"><span>guard</span><span>draw</span><span>hit</span><span>peel</span></div>
-          <div class="meter-head"><span>CURL</span><strong id="curl-readout">IN-TURN →</strong></div>
-          <div class="curl-track"><div class="curl-center"></div><div class="curl-dot" id="curl-dot"></div></div>
-          <div class="meter-head"><span>SWEEP</span><strong id="sweep-readout">READY</strong></div>
-          <div class="meter"><div class="meter-fill sweep-fill" id="sweep-fill"></div></div>
-        </div>
-
-        <div class="controls-row">
-          <button id="btn-deliver" class="primary-btn">DELIVER STONE <span>SPACE</span></button>
-          <button id="btn-sweep" class="sweep-btn">SWEEP! <span>hold / mash S</span></button>
-        </div>
-        <div class="hint-row">
-          <span><b>Mouse</b> aim</span><span><b>Wheel / ↑↓</b> weight</span><span><b>A / D</b> curl</span><span><b>1–4</b> shot call</span>
-        </div>
-
-        <div class="card log-card">
-          <div class="card-kicker">COMMENTARY</div>
-          <ul id="log"></ul>
-        </div>
-      </section>
-
-      <section class="tab-page" id="page-shots">
-        <div class="card">
-          <div class="card-kicker">SHOT CALLER</div>
-          <h2>Pick the plan, then throw it</h2>
-          <p class="muted">A call sets a suggested weight and curl. Your aim and sweeping still decide where the stone finishes.</p>
-          <div id="shot-grid"></div>
-        </div>
-        <div class="card">
-          <div class="card-kicker">HOUSE READING</div>
-          <div class="stat-grid">
-            <div><span>Counting now</span><strong id="stat-counting">—</strong></div>
-            <div><span>Shot stone</span><strong id="stat-shot">—</strong></div>
-            <div><span>Your draws</span><strong id="stat-draws">0%</strong></div>
-            <div><span>Take-outs</span><strong id="stat-hits">0/0</strong></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="tab-page" id="page-ladder">
-        <div class="card">
-          <div class="card-kicker">HAMMERFALL LADDER</div>
-          <h2>Three skips. One trophy.</h2>
-          <p class="muted">Win an 8-end match to unlock the next skip. Mara Vane holds the hammer in the final — and she never wastes it.</p>
-          <div id="ladder-list"></div>
-          <label class="quick-toggle"><input type="checkbox" id="quick-match"> Quick match — 4 ends instead of 8</label>
-        </div>
-      </section>
-
-      <section class="tab-page" id="page-guide">
-        <div class="card guide-card">
-          <div class="card-kicker">HOW AN END WORKS</div>
-          <h2>Closest stone scores</h2>
-          <ol>
-            <li>Teams alternate 8 stones each. The <b>hammer</b> throws the last stone.</li>
-            <li>Only one team scores: one point for every stone closer to the button than the rival’s best.</li>
-            <li>Score and you give up the hammer. Blank the end and the hammer stays.</li>
-            <li>First four stones: guards in the free-guard zone cannot be removed.</li>
-            <li>A stone that never crosses the far hog line, or slides past the back line, is out.</li>
-          </ol>
-          <h2>Sweeping is a weapon</h2>
-          <p>Brush the ice in front of a moving stone to cut friction: it travels farther and curls less. Sweep late to save a draw, sweep early to run a guard back, or leave it alone and let the curl bite.</p>
-          <h2>Keys</h2>
-          <p class="keys"><span>Mouse aim</span><span>Wheel weight</span><span>A/D curl</span><span>Space deliver</span><span>S sweep</span><span>P pause</span><span>M mute</span></p>
-        </div>
-      </section>
-    </aside>
-  </main>
-
-  <footer id="ticker">
-    <span class="ticker-tag">ICE REPORT</span>
-    <span id="ticker-text">Fresh pebble, keen ice. Draw weight is honest today — trust the broom.</span>
-    <span class="ticker-right" id="ticker-right">HAMMERFALL ARENA · SHEET C</span>
-  </footer>
+<canvas id="game" aria-label="HAMMERFALL curling game: aim with the mouse, hold and release to deliver the stone, sweep with space"></canvas>
+<div class="hud" id="brand">HAMMERFALL<small>LAST STONE CURLING</small></div>
+<div class="hud" id="board">
+  <span class="end" id="endLabel">END 8</span>
+  <span class="team"><span class="dot" style="background:#e33"></span>YOU</span>
+  <span class="score" id="scoreYou">6</span><span style="opacity:.55;font-weight:900">—</span><span class="score" id="scoreMara">7</span>
+  <span class="team"><span class="dot" style="background:#ffc61a"></span>MARA VANE</span>
+  <span id="hammer" title="Hammer: last stone">🔨</span>
 </div>
-<p id="status" role="status" aria-live="polite"></p>
+<div class="hud" id="stones"><div class="row" id="stonesYou"></div><div class="row" id="stonesMara"></div></div>
+<div class="hud" id="turn">YOUR HAMMER</div>
+<div class="hud" id="power"><div id="powerFill"></div></div>
+<div class="hud" id="powerLabel">POWER</div>
+<div class="hud" id="shots">
+  <button data-shot="draw" class="on">DRAW</button>
+  <button data-shot="guard">GUARD</button>
+  <button data-shot="takeout">TAKEOUT</button>
+</div>
+<div class="hud" id="hint">Mouse aim &nbsp;·&nbsp; hold + release to throw &nbsp;·&nbsp; SPACE sweep &nbsp;·&nbsp; Q/E curl</div>
+<button id="soundBtn" title="Sound on/off">🔊</button>
+<div class="hud" id="banner"><h1 id="bannerTitle">YOU TAKE 2</h1><p id="bannerSub">END 8</p><button id="bannerBtn">NEXT END</button></div>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>
