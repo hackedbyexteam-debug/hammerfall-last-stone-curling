@@ -1,54 +1,29 @@
-# HAMMERFALL — Last Stone vs Mara Vane
+# HAMMERFALL: END 8, DOWN 6–7, YOUR HAMMER — TAKE OUT MARA VANE'S SHOT STONE TO WIN
 
 [![bounty](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/c/best-curling-game-20261228-2125)
 [![rank](https://make.fun/badge/best-curling-game-20261228-2125/hackedbyexteam-debug/hammerfall-last-stone-curling/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
 [![reward](https://make.fun/badge/best-curling-game-20261228-2125/hackedbyexteam-debug/hammerfall-last-stone-curling/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
 
-**End 8. Down 6–7. Your hammer, one stone left, Mara "The Hammer" Vane
-sitting shot stone. Take her out and roll to count two — or lose Sheet C.**
+A full-screen HD 3D curling duel in the browser. It is End 8, you trail
+Mara Vane 6–7, she sits shot on the button behind a guard — and you hold
+the hammer. Draw around her, guard your own, or take her stone out.
 
-A complete curling duel in the browser: 8 ends, 16 stones an end, hammer
-and last-stone advantage, free-guard rule, hog-line and back-line
-removals, steals, blank ends and extra ends. The sheet is seen from
-above — house, both teams' stones, brush trails, end, hammer and score
-always on screen.
+- Broadcast-style arena: glossy flooded ice with a painted house, granite
+  stones with real handles, tiered crowd, light rigs, centre-hung score cube.
+- Real sheet physics: friction, curl that grows as the stone slows,
+  elastic stone-on-stone collisions, hog-line and out-of-play rules.
+- Sweeping matters: hold SPACE (or the mouse) and your sweepers cut the
+  friction and straighten the curl, ice spray and brush trail included.
+- Mara Vane skips against you: she takes out your shot stone, guards her
+  own, and draws to the button. Ends, hammer and scoring run to End 10.
+- Procedural everything — ice, granite, crowd and sound are generated in
+  code. Three.js is vendored; the game loads nothing from a network.
 
-## How to play
+## Play
 
-- **Mouse** aims the line; the dotted preview shows the predicted rest.
-- **Wheel / ↑ ↓** sets the weight — guard, draw, hit-and-roll, take-out, peel.
-- **A / D** sets curl (in-turn / out-turn). Stones curl harder as they slow.
-- **1–4** calls the shot: GUARD, DRAW, FREEZE, TAKE-OUT.
-- **Space** delivers. Then **sweep**: hold the mouse and scrub, mash **S**,
-  or hold the SWEEP button. Brushing cuts friction and straightens the
-  line, so a swept draw carries farther and a swept hit holds its aim.
-- **P** pause, **M** mute, speed toggle up to 3×.
+Mouse aims, hold and release to throw, SPACE sweeps, Q/E sets the curl,
+1/2/3 picks draw, guard or takeout. Serve `game/` with any static server,
+or run `node serve.ts` and open http://localhost:8080.
 
-## The ladder
-
-Three skips, rising skill: Pip Alder (club night), Sana Iqbal (regional
-champion), and Mara "The Hammer" Vane, ten years unbeaten. Every rival
-searches real candidate shots — draws, guards, freezes, take-outs — on
-the same stone physics you throw on, then plays the best line she can
-see with human error scaled by her skill. She guards her counters, hits
-your shot stone, and gets greedier when behind late. Win to unlock the
-next skip; progress is saved locally.
-
-## The ice
-
-Stones slide, curl late, and collide elastically; guards bury counters,
-freezes stick to rival stones, and sweeping visibly bends the outcome.
-Granite clacks, broom swish, stone rumble and crowd swells are all
-synthesised with WebAudio — no audio files, no network, no libraries.
-The whole game is static files under `game/`; open `game/index.html`
-or run `node serve.ts`.
-
-## Source layout
-
-- `game/src/config.js` — sheet geometry, teams, rivals, shot calls
-- `game/src/physics.js` — sliding, curl, sweeping, collisions, scoring
-- `game/src/ai.js` — the rival skip's shot search
-- `game/src/render.js` — the sheet from above: ice, house, stones, sweepers
-- `game/src/audio.js` — synthesised granite, brooms and crowd
-- `game/src/main.js` — match flow, ends, hammer, input, commentary
-- `main.ts` — hands `game/` and `screenshots/` in with a dossier
+Entry for the make.fun bounty
+[best-curling-game-20261228-2125](https://make.fun/c/best-curling-game-20261228-2125).
